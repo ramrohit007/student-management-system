@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal | SMS</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body class="student-body">
+    <div class="student-container">
+        <header class="student-header">
+            <div class="profile-info">
+                <h1 id="welcomeName">Welcome, Student</h1>
+                <p>Student ID: <span id="displayID">---</span></p>
+            </div>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Attendance</h3>
+                <div class="value" id="valAtt">0%</div>
+                <div class="progress-bar"><div id="barAtt" class="progress"></div></div>
+            </div>
+            <div class="stat-card highlight">
+                <h3>Current CGPA</h3>
+                <div class="value"><span id="valCGPA">0.0</span> <small>/ 10</small></div>
+                <p id="cgpaStatus">Academic Standing</p>
+            </div>
+            <div class="stat-card">
+                <h3>Fees Due</h3>
+                <div class="value" id="valFees">rs-0</div>
+                <p>Due Date: Net 30</p>
+            </div>
+        </div>
+
+        <div class="info-footer">
+            <p>If any data is incorrect, please contact the <strong>Admin Department</strong>.</p>
+        </div>
+    </div>
+   <script>
+    // 1. Get the data from the browser's temporary memory
+    const rawData = sessionStorage.getItem('activeStudent');
+    const studentData = JSON.parse(rawData);
+
+    console.log("Logged in student data:", studentData); // Press F12 to see this!
+
+    if (!studentData) {
+        // If someone tries to access this page without logging in, send them back
+        window.location.href = 'index.html';
+    } else {
+        // 2. Map the data to your HTML IDs
+        // Make sure these IDs (valAtt, valCGPA, etc.) exist in your HTML!
+        
+        document.getElementById('welcomeName').innerText = `Welcome, ${studentData.name || 'Student'}`;
+        document.getElementById('displayID').innerText = studentData.id || 'N/A';
+        
+        // Attendance
+        const att = studentData.attendance || 0;
+        document.getElementById('valAtt').innerText = `${att}%`;
+        
+        const progressBar = document.getElementById('barAtt');
+        if(progressBar) {
+            progressBar.style.width = `${att}%`;
+            // Color logic
+            if (att >= 75) progressBar.style.background = "#2ecc71";
+            else if (att >= 60) progressBar.style.background = "#f1c40f";
+            else progressBar.style.background = "#e74c3c";
+        }
+
+        // CGPA and Fees
+        document.getElementById('valCGPA').innerText = studentData.cgpa || '0.0';
+        document.getElementById('valFees').innerText = `₹${studentData.fees || '0'}`;
+    }
+
+    function logout() {
+        sessionStorage.clear();
+        window.location.href = 'index.html';
+    }
+</script>
+<div class="fees-card">
+    <h3>Financial Status</h3>
+    <p>Balance Due: <span id="valFees"></span></p>
+    <button class="btn-pay" onclick="alert('Redirecting to Payment Gateway...')">Pay Now</button>
+</div>
+</body>
+</html>
